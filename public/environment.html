@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>周边场景 · 照片转三维模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20393c;font:14px/1.45 system-ui,sans-serif;background:#e6edec;display:flex;flex-direction:column;height:100dvh}
+header,footer,nav,aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer{padding:13px 20px;background:#fff}header b{font-size:17px;letter-spacing:.03em;margin-right:auto;overflow-wrap:anywhere}a,button,label{font:inherit;color:#20494a;background:#fff;text-decoration:none;border:1px solid #d0dddc;border-radius:7px;cursor:pointer;padding:7px 12px}
+a:hover,label:hover,button:hover{background:#eff7f6}button[aria-pressed=true],#download{background:#176260;color:white;border-color:#176260}main{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block}nav,aside{justify-content:center}nav{padding:10px 5px 0}aside{padding:2px 8px 12px}aside label{padding:5px 9px}input{accent-color:#176260;vertical-align:-2px}
+footer{justify-content:space-between;color:#536968;font-size:13px}#status{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:13px 22px;border-radius:8px;box-shadow:0 3px 18px #122e3622}#status:empty{display:none}
+main{display:flex}.sceneView{position:relative;min-width:0;flex:1}
+#roofShadowToggle:disabled{opacity:.5;cursor:default}
+#roofShadowPanel{width:clamp(340px,31vw,460px);padding:14px 16px;overflow:auto;flex:none;border-left:1px solid #d2e1df;background:#fafdfc}
+#roofShadowPanel h2{font-size:16px;margin:0}#roofShadowPanel p{margin:7px 0}
+.roofShadowHead,.roofShadowRow,.roofShadowActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.roofShadowHead{justify-content:space-between}
+.roofShadowRow{margin:8px 0}.roofShadowRow>label{display:grid;gap:2px;flex:1;border:0;padding:0;background:transparent;font-size:12px}
+.roofShadowRow select,.roofShadowRow input{width:100%;font:inherit;color:#20494a;padding:5px;border:1px solid #b5cbca;border-radius:5px;box-sizing:border-box}
+#roofShadowPanel button{font-size:12px;padding:5px 8px}#roofShadowPanel button:disabled{opacity:.49;cursor:default}
+#roofShadowPlan{width:100%;height:auto;border-radius:6px;background:#12252b;cursor:crosshair}
+#roofShadowSlider{width:100%}
+#roofShadowLegend{display:grid;grid-template-columns:1fr 1fr;gap:5px 9px;font-size:12px;margin-top:8px}
+#roofShadowLegend span{display:flex;align-items:center;gap:5px}#roofShadowLegend i{width:9px;height:9px;border-radius:2px}
+#roofShadowLegend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.roofShadowNotes{color:#586d70;font-size:12px}#roofShadowStatus{min-height:19px}
+@media(max-width:700px){header,footer{padding:8px;gap:5px}header b{order:-1;width:100%;font-size:15px}a,button,label,aside label{padding:6px;font-size:12px}nav,aside{gap:4px}#quality{display:flex;gap:3px}#quality[hidden]{display:none}footer{font-size:11px}footer span{display:none}}
+html.embedded header{display:none}
+html.embedded footer{padding:9px 18px;font-size:12px}
+html.embedded main{min-height:0}
+#viewTools{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #dae5e2}
+#viewTools nav{flex:1;padding:0}
+#rvToggle{background:#17624f;border-color:#17624f;color:white;font-weight:600}
+#rvToggle[aria-pressed=true]{background:#e0f1ea;color:#144e40}
+#rvPanel{flex:none;width:clamp(320px,31vw,412px);overflow:auto;background:#fff;border-left:1px solid #cfdcd7;padding:16px;color:#1a3431}
+#rvPanel h2,#rvPanel h3{margin:0;font-size:16px}
+#rvPanel h3{font-size:14px}
+#rvPanel p{margin:10px 0;font-size:13px}
+#rvPanel button{font-size:13px;padding:6px 10px}
+#rvPanel button:disabled{opacity:.46;cursor:default}
+.rvHead,.rvActions,#rvTools{display:flex;align-items:center;gap:6px}
+.rvHead{justify-content:space-between}
+#rvTools{margin:14px 0;display:grid;grid-template-columns:repeat(4,1fr)}
+#rvTools [aria-pressed=true]{background:#196452;color:#fff}
+.rvActions{margin-top:10px}
+#rvExport{margin-left:auto;color:#165d51}
+#rvReadout{font-size:14px;font-variant-numeric:tabular-nums;white-space:pre-line;line-height:1.8;font-weight:550;color:#0c624f}
+#rvReadout:not(:empty){padding:10px 12px;border-radius:6px;background:#eef6f2}
+#rvPhotos{border-top:1px solid #d5e2dd;margin:16px 0;padding-top:14px}
+#rvPhotos small,#rvPanel .rvMuted,#rvStorage{color:#61716d;font-size:12px}
+#rvSelect{min-width:0;flex:1;font:inherit;color:inherit;border:1px solid #cbdbd5;padding:6px;border-radius:5px}
+#rvImage,#rvProfile{height:auto;border-radius:5px;margin-top:10px;background:#e8efed}
+#rvProfile[hidden]{display:none}
+#rvPanel:has(#rvProfile:not([hidden])) #rvProfile{max-height:118px}
+#rvTools{position:sticky;top:0;background:white;padding:4px 0;z-index:1}
+#rvPanel{scrollbar-width:thin;overscroll-behavior:contain}
+#rvPanel .rvHead:first-child{margin-bottom:0}
+#rvPanel #rvStatus{font-size:12px;color:#52635e}
+#rvImage{cursor:crosshair}
+#rvError{color:#83500e}
+#rvNoteLabel{padding:0;border:none;display:grid;gap:6px;font-weight:550}
+#rvNote{font:inherit;resize:vertical;color:inherit;border:1px solid #cddbd7;border-radius:5px;padding:8px;font-size:13px;font-weight:400}
+#rvStorage{display:block;margin-top:6px}
+#sceneView:has(+ #rvPanel:not([hidden])) #sceneCanvas{cursor:crosshair}
+html.embedded #viewTools{padding:7px 12px}
+html.embedded #rvToggle{display:none}
+html.embedded #viewTools button{padding:6px 12px}
+body:has(#rvPanel:not([hidden])) aside{padding:4px 8px}
+body:has(#rvPanel:not([hidden])) footer{padding:6px 14px;font-size:12px}
+#rvToggle:disabled{opacity:.5}
+#sunPanel{flex:none;width:clamp(326px,30vw,390px);padding:16px 18px;overflow:auto;background:#fff;border-left:1px solid #cfdcd7;color:#1a3431}
+#sunPanel h2,#sunPanel h3{font-size:16px;margin:0}
+#sunPanel h3{font-size:14px}
+#sunPanel button{font-size:13px;padding:6px 10px}
+#sunPanel button:disabled{opacity:.46;cursor:default}
+#sunPanel p{font-size:13px;line-height:1.65;margin:10px 0}
+#sunPanel .rvMuted{color:#61716d;font-size:12px}
+#sunPanel .roofShadowRow{margin-top:14px}
+#sunPanel .roofShadowRow label{font-size:13px}
+#sunPanel .roofShadowRow input{font-size:14px;padding:7px}
+#sunSlider{margin:18px 0 0;width:100%;padding:0;cursor:pointer}
+.sunHours{display:flex;justify-content:space-between;font-size:11px;color:#657d74}
+#sunPosition,#sunStats:not(:empty){margin:12px 0;background:#eef6f2;border-radius:6px;color:#105743;padding:10px 12px;font-size:14px;white-space:pre-line;line-height:1.75;font-variant-numeric:tabular-nums}
+#sunPlay{margin-left:auto;min-width:68px;background:#17624f;color:#fff}
+#sunStyles button{flex:1;white-space:nowrap}
+.sunArea{padding-top:14px;border-top:1px solid #dae5e2;margin-top:16px}
+#sunToggle{color:#145e48;border-color:#afc7ba;font-weight:600}
+#sunToggle[aria-pressed=true]{background:#17624f;color:white}
+html.embedded #sunToggle{display:none}
+body:has(#sunPanel:not([hidden])) aside{padding:4px 8px}
+body:has(#sunPanel:not([hidden])) footer{padding:6px 14px;font-size:12px}
+#sceneView:has(~ #sunPanel[data-drawing]) canvas{cursor:crosshair}
+</style>
+<header><a href="/">‹ 工作台</a><a href="/#precision">建模精度</a><b id="title">周边场景</b><button id="roofShadowToggle" hidden type="button" aria-controls="roofShadowPanel" aria-pressed="false" disabled hidden>分区阴影分析</button><div id="quality" hidden role="group" aria-label="贴图清晰度"><button id="std" aria-pressed="true">标准 4K</button> <button id="hd" aria-pressed="false" title="从原片重采样，显存占用较高">高清 8K</button></div><label for="file" title="文件仅在浏览器内读取">打开本地场景</label><input hidden type="file" id="file" accept=".glb"><a id="download" download="scene.glb" href="/device/scene.glb">下载 GLB</a><a id="back" hidden href="/environment">返回站点场景</a></header>
+<div id="viewTools"><nav aria-label="观察视角"></nav><button id="sunToggle" aria-pressed="false" aria-controls="sunPanel" disabled>阴影分析</button><button id="rvToggle" aria-pressed="false" aria-controls="rvPanel" disabled>屋面复核</button></div>
+<main>
+ <div id="sceneView" class="sceneView"><canvas id="sceneCanvas" aria-label="可旋转三维模型"></canvas><div id="status" role="status">正在加载三维场景…</div></div>
+ <section id="rvPanel" hidden aria-labelledby="rvTitle">
+  <div class="rvHead"><h2 id="rvTitle">屋面复核</h2><button id="rvClose">退出复核</button></div>
+  <div id="rvTools" role="group" aria-label="复核工具">
+   <button data-measure="point">点位</button><button data-measure="line">距离</button>
+   <button data-measure="area">面积</button><button data-measure="profile">剖面</button>
+  </div>
+  <p id="rvHint" role="status"></p>
+  <div id="rvReadout" aria-live="polite"></div>
+  <canvas id="rvProfile" hidden width="640" height="220" aria-label="沿线最高表面高程"></canvas>
+  <div class="rvActions">
+   <button id="rvUndo">撤回</button><button id="rvClear">清空</button>
+   <button id="rvFocus">定位</button><button id="rvExport">导出记录</button>
+  </div>
+  <div id="rvPhotos">
+   <div class="rvHead"><h3>原片对照</h3><small id="rvCount"></small></div>
+   <p id="rvStatus" role="status"></p>
+   <div id="rvGallery" hidden>
+    <div class="rvActions">
+     <button id="rvPrev" aria-label="上一张航片">‹</button><select id="rvSelect" aria-label="选择航片"></select>
+     <button id="rvNext" aria-label="下一张航片">›</button>
+    </div>
+    <canvas id="rvImage" width="760" height="570" aria-label="航片与模型测点投影"></canvas>
+    <div class="rvActions"><button id="rvZoom">放大测点</button><button id="rvReset">整张原片</button>
+     <button id="rvClearMark">清除标注</button></div>
+    <p id="rvError"></p>
+   </div>
+  </div>
+  <label id="rvNoteLabel">复核备注<textarea id="rvNote" rows="2" placeholder="记录缺面、遮挡或需要现场核实的位置"></textarea></label>
+  <small id="rvStorage"></small>
+  <p class="rvMuted">量测基于当前模型，未做现场校准。原片投影未判断遮挡。</p>
+ </section>
+ <section id="sunPanel" hidden aria-labelledby="sunTitle">
+  <div class="rvHead"><h2 id="sunTitle">阴影分析</h2><button id="sunClose">退出分析</button></div>
+  <div class="roofShadowRow">
+   <label>日期<input type="date" id="sunDate" required></label>
+   <label>北京时间<input type="time" id="sunTime" required value="09:00"></label>
+  </div>
+  <div class="rvActions">
+   <button id="sunWinter">冬至</button><button id="sunSummer">夏至</button><button id="sunToday">今天</button>
+   <button id="sunPlay">播放</button>
+  </div>
+  <input id="sunSlider" type="range" min="0" max="1439" value="540" step="1" aria-label="调整北京时间">
+  <div class="sunHours"><span>00:00</span><span>12:00</span><span>23:59</span></div>
+  <div id="sunPosition" role="status"></div>
+  <div class="rvActions" id="sunStyles" role="group" aria-label="阴影显示">
+   <button data-style="1" aria-pressed="true">自然阴影</button><button data-style="2" aria-pressed="false">橙色标记</button><button data-style="0" aria-pressed="false">隐藏阴影</button>
+  </div>
+  <div class="roofShadowRow">
+   <label>分析面垂直抬高（米）<input id="sunLift" type="number" min="0" max="50" value="0" step="0.1" required></label>
+  </div>
+  <div class="sunArea">
+   <h3>局部受影面积</h3>
+   <div class="rvActions">
+    <button id="sunDraw">圈选屋面</button><button id="sunUndo" disabled>撤回</button>
+    <button id="sunFinish" disabled>完成</button><button id="sunClear" disabled>清空</button>
+   </div>
+   <p id="sunGuide">在模型上圈选屋面，查看日照与遮挡面积。</p>
+   <div id="sunStats" aria-live="polite"></div>
+   <button id="sunCsv" hidden>导出逐时表</button>
+  </div>
+  <p class="rvMuted" id="sunBasis"></p>
+  <button id="sunSpecial" hidden>分区分析</button>
+ </section>
+ <section id="roofShadowPanel" aria-labelledby="roofShadowTitle" hidden>
+  <div class="roofShadowHead"><h2 id="roofShadowTitle">屋面阴影分析</h2><button id="roofShadowDismiss" type="button">关闭</button></div>
+  <div class="roofShadowRow">
+   <label>屋面<select id="roofShadowSurface"><option value="1">混凝土屋面</option><option value="0">彩钢坡屋面</option></select></label>
+   <label>垂直抬高（米）<input id="roofShadowLift" type="number" min="0" max="50" step="any" value="0" required></label>
+   <label>遮挡来源<select id="roofShadowSource"><option value="all">主楼与周边</option><option value="own">仅主楼自身</option><option value="env">仅周边环境</option></select></label>
+  </div>
+  <div class="roofShadowActions">
+   <button id="roofShadowDraw" type="button" disabled>圈选局部</button>
+   <button id="roofShadowUndo" type="button" disabled>撤回一点</button>
+   <button id="roofShadowClosePolygon" type="button" disabled>完成圈选</button>
+   <button id="roofShadowWhole" type="button" disabled>整个屋面</button>
+   <small id="roofShadowSelection">整个屋面</small>
+  </div>
+  <p class="roofShadowNotes">点俯视图可切换屋面。圈选后按完成，只统计圈内所选屋面。</p>
+  <canvas id="roofShadowPlan" width="520" height="403" tabindex="0" aria-label="可点击圈选的屋面俯视图"></canvas>
+  <div class="roofShadowRow">
+   <label>日期<input id="roofShadowDate" type="date" value="2026-12-22" required></label>
+   <label>北京时间<input id="roofShadowTime" type="time" value="09:00" required></label>
+  </div>
+  <input id="roofShadowSlider" type="range" min="0" max="1439" value="540" aria-label="拖动切换北京时间">
+  <div class="roofShadowActions"><button id="roofShadowSummer" type="button">2026 夏至</button><button id="roofShadowWinter" type="button">2026 冬至</button><small id="roofShadowSun"></small></div>
+  <p>分析范围 <strong id="roofShadowAreas">—</strong></p>
+  <div id="roofShadowLegend" aria-label="阴影面积分布"></div>
+  <p class="roofShadowNotes" id="roofShadowStatus" role="status"></p>
+  <p class="roofShadowNotes">0.7.3 场景与场景外航测高程。未检出只适用于当前时刻及覆盖范围，障碍物高度仍待现场复核。</p>
+ </section>
+</main><aside aria-label="显示图层"></aside>
+<footer><strong id="info"></strong><span>拖动旋转 · 右键平移 · 滚轮缩放</span>模型尺寸待现场核实</footer>
+<script defer src="/environment.bundle.js"></script></html>

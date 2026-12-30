@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {solar,HeightMap,inside} from './solar.mjs'
+const am=solar('2026-12-22',540),noon=solar('2026-12-22',750),pm=solar('2026-12-22',900)
+assert(am.e>0&&am.n<0&&pm.e<0&&pm.n<0)
+assert(noon.alt>43&&noon.alt<44&&Math.abs(noon.az-180)<3)
+assert(solar('2026-06-21',755).alt>89)
+assert(solar('2026-12-22',1140).alt<0)
+assert.throws(()=>solar('',0))
+const m=new HeightMap(40,1)
+m.triangle(-20,-20,0,20,-20,0,20,20,0)
+m.triangle(-20,-20,0,20,20,0,-20,20,0)
+assert(m.z.every(v=>v===0))
+const east={e:1,n:0,tan:.4,alt:22}
+m.triangle(3,-1,2,5,-1,2,4,1,2)
+assert.equal(m.at(4,0),2)
+assert.equal(m.hit(20,20,0,east),1)
+assert.equal(m.hit(20,20,0,{...east,e:-1}),0)
+assert.equal(m.hit(20,20,0,{...east,tan:2}),0)
+assert.equal(m.hit(20,20,0,{...east,alt:0}),2)
+m.z[20*40+19]=NaN
+assert.equal(m.hit(20,20,0,{...east,e:-1}),2)
+assert.equal(m.hit(20,20,NaN,east),2)
+assert(inside(0,0,[[-1,-1],[1,-1],[0,1]]))
+assert(!inside(0,2,[[-1,-1],[1,-1],[0,1]]))
+console.log('OK UTC+8 summer, winter, night, grid, tower, gaps, footprint')

@@ -1,0 +1,138 @@
+.flightHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 6px}
+.flightHead select{font:inherit;color:inherit;background:#0e1922;border:1px solid #44616d;border-radius:7px;padding:7px 12px;max-width:100%}
+.flightHead span,#flightScope,#surveyHistory p{font-size:13px;color:var(--dim)}
+#surveySetup .surveyTitle{margin-bottom:7px}
+#surveyHistory:not(:empty){margin-top:12px}
+#surveyBudget{color:#acd5ca}
+#surveySetup #surveyLevels button.recommend span:after{content:' · 推荐';color:var(--acc)}
+#surveySetup .surveyResult{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#surveySetup .surveyResult span{max-width:100%;overflow-wrap:anywhere}
+#surveySetup button:disabled{cursor:not-allowed}
+#jobs.otherFlight:has(#surveySetup:not([hidden])) :is(#localArchive,#nasQueue,#nasSubmit){display:none}
+.importPick{display:flex;gap:6px;margin-left:auto}
+.importPick button{display:flex;align-items:center;gap:7px;padding:7px 12px;font-weight:550}
+#chooseFolder{background:#20473e;border-color:#4b8273;color:#adf5df}
+#chooseFolder:hover{background:#295a4c}
+#photoImport{padding:0;border:1px solid var(--br);border-radius:14px;width:min(1100px,94vw);max-height:94dvh;background:var(--card);color:var(--ink);box-shadow:0 24px 84px #00161040}
+#photoImport::backdrop{background:#081c1bd1}
+.importBody{padding:20px 24px;display:flex;flex-direction:column;gap:12px;max-height:92dvh;box-sizing:border-box}
+.importTop,.importName,.importTools,.importFoot,.importPages{display:flex;align-items:center;gap:12px}
+.importTop h2{font-weight:650;font-size:21px;margin:0}
+#closeImport{margin-left:auto;font-size:24px;line-height:1;border:0;padding:4px 8px}
+.importName label,.importTools label{font-weight:550}
+#photoImport input:not([type=checkbox]){border:1px solid #bdcbc5;font:inherit;color:inherit;background:var(--bg)}
+#importProject{flex:1;min-width:0}
+#importGuide,.importName span,#foundPhotos,#photoNote,.importPages{color:var(--dim);font-size:13px}
+#filterPhotosByName{margin-left:auto;width:242px}
+.importTools{border-top:1px solid var(--br);padding-top:12px}
+.importTools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#photoImport input[type=checkbox]{width:17px;height:17px;accent-color:#17694e;margin:0}
+#photoGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px;align-content:start;min-height:138px;padding:3px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.photoCard{position:relative;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--br);border-radius:7px;background:var(--card);padding:4px;align-content:start}
+.photoCard:has(:checked){border-color:#318164;background:#eff9f3;box-shadow:0 0 0 1px #318164}
+.photoCard:focus-within{outline:2px solid #138660;outline-offset:1px}
+.photoCard canvas{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;background:#d9e3df;border-radius:4px}
+.photoCard:not(:has(:checked)) canvas{opacity:.48}
+.photoCard input{position:absolute;top:10px;left:10px;box-shadow:0 0 0 1px white;border-radius:3px}
+.photoCard span,.photoCard small{margin:4px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.photoCard small{margin:0 4px 2px;color:var(--dim);font-size:12px}
+.photoCard.failed{border-color:#a6401b;background:#fff3ed;box-shadow:none}
+#photoNote.bad,.photoCard.failed small{color:#9a3a13}
+.importPages{justify-content:center}
+.importPages button{padding:4px 10px}
+.importFoot{border-top:1px solid var(--br);padding-top:12px}
+#cancelPhotos{margin-left:auto}
+#uploadPhotos{background:#165844;color:#fff;min-width:132px}
+#uploadPhotos:disabled{opacity:.5}
+#uploadProgress{width:100%;accent-color:#17694e}
+body:has(#photoImport[open]){overflow:hidden}
+
+#photoTotal{font-size:15px;font-weight:600}
+#photoNote{overflow-wrap:anywhere}
+#photoImport button:disabled{cursor:not-allowed}
+@media(max-height:660px){
+ .importBody{padding:12px 18px;gap:7px}
+ .importTools,.importFoot{padding-top:7px}
+}
+#chooseNasFolder{background:#8fe1c3;color:#142822;border-color:#8fe1c3}
+#chooseNasFolder:hover{background:#b8f3dc}
+#nasLocation{display:flex;align-items:center;gap:12px}
+#nasFolder{flex:1;min-width:0;color:var(--ink);background:var(--bg);border:1px solid #bdcbc5}
+.flightHead select{max-width:min(100%,365px)}
+.importPick{flex-wrap:wrap}
+#surveyBudget.lowMemory{color:#ffdb9d;font-weight:550}
+:is(#surveyMemory,#winMemory){display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--dim);font-size:13px;line-height:1.65;font-variant-numeric:tabular-nums}
+:is(#surveyMemory,#winMemory) strong{color:#fff;font-weight:600;margin-left:8px}
+:is(#surveyMemory,#winMemory) span:nth-child(2) strong{color:#a3f6d7}
+#surveyBudget{margin:6px 0 0}
+
+#winMemory{margin-top:14px}
+#taskProgress{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+#taskProgress:not([hidden])~:is(#otherTask,#taskProject){display:none!important}
+.taskProgressTitle{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.taskProgressTitle b{font-size:16px}
+#taskClock{color:var(--dim);font-size:12px}
+#taskProjectName{font-size:15px;font-weight:600;overflow-wrap:anywhere;margin-top:12px}
+#taskDescription{color:var(--dim);margin:4px 0 10px}
+#stageMeter{padding:9px 12px;background:#e7f3ec;border-radius:6px;color:#164d3d}
+#stageBar{display:block;width:100%;height:8px;margin-top:8px;accent-color:#187653;border:0;border-radius:5px;overflow:hidden}
+#stageBar::-webkit-progress-bar{background:#c7ded2}
+#stageBar::-webkit-progress-value{background:#187653}
+#taskSteps{padding:0;list-style:none;margin:12px 0 0}
+#taskSteps li{display:flex;align-items:center;gap:8px;line-height:2.2;color:var(--dim)}
+#taskSteps li:before{content:'';width:7px;height:7px;border-radius:50%;background:#cdd7d3}
+#taskSteps li small{margin-left:auto;font-size:12px}
+#taskSteps li.done,#taskSteps li.current{color:#126951}
+#taskSteps li.done:before,#taskSteps li.current:before{background:#187653}
+#taskSteps li.current{font-weight:650}
+#taskSteps li.current:before{box-shadow:0 0 0 3px #bfe8d8}
+#showTask{width:100%;margin-top:12px}
+#navProgress{display:block;font-size:11px;color:#126951;font-weight:500;line-height:1.25}
+#nav button:has(#navProgress:not([hidden])){padding:0 8px}
+#taskInfo:has(#taskProgress:not([hidden])){max-height:calc(100dvh - 135px);overflow:auto}
+
+#surveyMemory strong,#winMemory strong{font-size:14px}
+#overallMeter{background:#173e37;color:#fff;border-radius:7px;padding:11px 12px;margin:9px 0}
+#overallMeter strong{font-size:21px;font-variant-numeric:tabular-nums;color:#a6efd3}
+#overallBar{height:7px;display:block;width:100%;border:0;border-radius:5px;overflow:hidden;accent-color:#8ce5c2;margin:6px 0 9px}
+#overallBar::-webkit-progress-bar{background:#47645e}
+#overallBar::-webkit-progress-value{background:#8ce5c2}
+#remainingTime{font-weight:600;font-size:14px}
+#timeRange{color:#c8e3db;font-size:12px}
+#modelsPanel{margin-top:14px;padding-top:12px;border-top:1px solid var(--br)}
+#modelsPanel label{display:block;font-weight:650;margin-bottom:7px}
+#modelChoice{width:100%;max-width:100%;font-size:13px}
+#taskInfo .modelLinks{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#taskInfo .modelLinks a{font-size:13px;margin:0;padding:6px 9px}
+#openModel{background:#17594a;color:white}
+#modelLocation summary,.surveyResult summary{cursor:pointer;font-size:13px;color:var(--dim)}
+#modelLocation code,.surveyResult code{display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.65;margin:6px 0;user-select:all}
+#copyFolder{font-size:12px;padding:6px 9px}
+#taskSteps li{line-height:1.95}
+.surveyResult details{max-width:100%}
+
+@media(min-width:860px) and (max-height:740px){
+ .worknode .inner{padding-block:9px}
+ .worknode #destination{margin:0}
+ .worknode #destination button{padding-block:7px}
+ #surveySetup{margin-top:10px;padding-top:10px}
+ .flightHead{margin:7px 0;gap:8px}
+ #flightScope{margin:7px 0;line-height:1.45}
+ #surveyLevels{margin:8px 0 6px}
+ #surveyLevels button{padding:6px 2px}
+ #surveySpec{margin:7px 0}
+ #surveyBudget{margin-top:3px}
+ .surveyActions{margin-top:8px}
+}
+@media(min-width:860px) and (max-width:1200px){
+ .flightHead select{max-width:290px}
+ .importPick button{padding:6px 9px}
+ .importPick{margin-left:0}
+}
+
+@media(min-width:860px) and (max-height:660px){
+ main:has(#jobs:not([hidden])) .heading{height:52px}
+ .worknode #destination{margin:0}
+ #surveySetup{margin-top:7px;padding-top:7px}
+ #surveyMemory{gap:3px 16px;line-height:1.4}
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本机建模 · 照片转模型</title>
+<link rel="stylesheet" href="/local.css">
+<script defer src="/local.js"></script>
+</head>
+<body>
+<header><strong>照片转模型 · 本机建模</strong><span>Windows 计算端</span><span id="memory" role="status"></span><a href="http://127.0.0.1:18488/#precision">返回工作台</a></header>
+<main>
+<section id="picker">
+<div class="row">
+<button id="folder" class="primary">选择本机文件夹</button><button id="files">选择照片</button>
+<input id="directory" type="file" hidden multiple webkitdirectory>
+<input id="individual" type="file" hidden multiple accept=".jpg,.jpeg">
+<label for="album">平台航次</label><select id="album"><option value="">选择平台照片文件夹</option></select>
+</div>
+<div class="row">
+<label for="project">项目名称</label><input id="project" maxlength="60" placeholder="输入项目名称">
+<label for="strategy">计算策略</label><select id="strategy"><option value="auto">自动匹配</option><option value="fast">快速</option><option value="normal">标准</option><option value="detail">高清</option><option value="ultra">超精细</option></select>
+</div>
+<p>从同一台相机的航拍原片中选择 8 至 2000 张有重叠的 JPG 或 JPEG。需要 GPS 经纬度和高度，单张上限 64 MiB。</p>
+<div class="row">
+<label><input type="checkbox" id="all"> 全选当前列表</label><button id="inverse">反选</button>
+<span id="found"></span><input id="search" type="search" aria-label="搜索照片" placeholder="搜索文件名或子文件夹">
+</div>
+<div id="grid">选择本机文件夹或平台航次后，在这里勾选照片。</div>
+<div class="row" id="pages" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<div class="row bottom"><strong id="count">已选 0 张</strong><span id="detail">本机建模 · 2K 贴图</span><button id="start" disabled class="primary">开始本机建模</button></div>
+</section>
+<section id="result" hidden>
+<h2 id="phase"></h2><p id="progress"></p>
+<div class="row" id="downloads" hidden><a class="primary" id="view" target="_blank" rel="noopener">查看三维模型</a><a id="glb" download>模型 GLB</a><a id="ply" download>点云 PLY</a><a id="report" download>报告 JSON</a></div>
+<button id="return" hidden>返回选图</button><button id="discard" hidden>放弃本次选择</button>
+</section>
+<p id="note" role="status"></p>
+<details id="history" hidden><summary>本机已有模型</summary><div id="list"></div></details>
+</main>
+</body>
+</html>

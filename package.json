@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "three": "0.185.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  },
+  "scripts": {
+    "build": "esbuild view.js --bundle --define:import.meta.url=location.href --minify --outfile=public/view.bundle.js && node shadow/build.cjs"
+  }
+}

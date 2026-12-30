@@ -1,0 +1,4 @@
+package main
+
+const nativePack = "d1677b25c0085dcc21b229c0c8cf35e38491fb2602b74bd2a0c07915d9841bc2"
+const cudaPack = "e9c5cbd84c2ea986d2e970a2473fc2d2e6b34a2cdcf5d3df2765c319a63af881"

@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>照片转三维模型</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/ui.css"><link rel="stylesheet" href="/survey.css"></head><body>
+<header><b class="logo"><svg viewBox="0 0 36 36"><path d="M2 12 18 3 34 12 18 21Z" fill="#60e4c1"/><path d="M2 17 18 26 34 17M2 23 18 32 34 23" stroke="#60e4c1" stroke-width="3" fill="none"/></svg>照片转模型<span>三维工作台</span></b><nav id="nav" aria-label="工作区" hidden><button data-tab="project" class="sel">项目总览</button><button data-tab="products">重建成果</button><button data-tab="jobs">建模任务</button><button data-tab="review" hidden>标注复核</button><button data-tab="photos" hidden>航片库</button></nav><div class="sp"></div><small class="nas">本机服务</small><button id="logout" hidden>退出</button></header>
+<section id="gate"><div id="opening" role="status">正在打开工作台…</div><template id="authForm"><form id="login"><div class="kicker">PHOTO_MODEL &nbsp; / &nbsp; WORKSPACE</div><h1>登录建模工作台</h1><p>使用本机 WebODM 项目账号</p><label>账号<input required autocomplete="username" id="user"></label><label>密码<input required type="password" autocomplete="current-password" id="pass"></label><button class="go">进入平台　→</button><p id="err" role="alert"></p></form></template></section>
+<main hidden id="main">
+<div class="heading"><div class="projectName"><div class="kicker">建模工作台</div><h1>项目</h1><p>航次 074<span> · 2026.11.04 · DJI M3E · 61 张</span></p></div>
+<h1 id="taskHeading" hidden>建模任务</h1>
+<div id="contextBar"><span id="modelContext"></span><span id="deviceContext">下次任务设备 · NAS</span></div></div>
+<section id="project" hidden aria-label="项目总览">
+ <div class="overviewHead">
+  <h1>项目总览</h1>
+  <input type="search" id="projectSearch" placeholder="搜索项目、航次或文件夹" aria-label="搜索项目、航次或文件夹" autocomplete="off">
+  <button class="go" id="newTask"><span aria-hidden="true">＋</span> 新建任务</button>
+ </div>
+ <div class="projectWorkspace">
+ <div class="overviewSection">
+  <div class="sectionHead"><h2>项目与航次 <small id="projectCount"></small></h2><select id="projectFilter" aria-label="按项目状态筛选"><option value="all">全部状态</option><option value="ready">已有模型</option><option value="active">建模中</option><option value="pending">待建模</option></select></div>
+  <div id="projectList" class="overviewList" aria-label="项目列表"></div>
+  <p id="projectStatus" role="status">正在读取项目…</p>
+ </div>
+ <div class="overviewSection foldersSection">
+  <div class="sectionHead"><h2>NAS 照片文件夹 <small id="folderCount"></small></h2></div>
+  <div id="folderList" class="overviewList" aria-label="NAS 照片文件夹列表"></div>
+  <p id="folderStatus" role="status">正在读取文件夹…</p>
+ </div>
+ </div>
+</section>
+<section id="products" hidden>
+<div id="sceneLibrary" hidden>
+ <div class="modelToolbar">
+  <label for="sceneChoice">最终模型</label>
+  <select id="sceneChoice" aria-label="已完成模型"></select>
+  <a id="sceneDownload" download>下载模型</a>
+  <a id="sceneCloud" download>点云</a>
+  <a id="sceneReport" download>报告</a>
+  <a id="sceneFull" target="_blank" rel="noopener">独立窗口 ↗</a>
+  <button id="sceneSun" hidden>阴影分析</button><button id="sceneReview" hidden>屋面复核</button><button id="sceneAnnotated" hidden>标注复核</button>
+  <button id="nativeResults">Windows 回传成果</button>
+ </div>
+ <div id="scenePreview" aria-label="三维模型预览"></div>
+</div>
+<div id="legacyResults">
+<article class="productBar">
+ <button id="returnScene" hidden>查看平台模型</button><button id="nativeSun" hidden>阴影分析</button><button id="nativeReview" hidden>屋面复核</button>
+ <a href="/compare">大疆对比 ↗</a><label>重建批次　<select id="runs" aria-label="重建批次"></select></label><div class="sp"></div>
+ <button id="openFull" class="go">完整网格量测 ↗</button>
+</article>
+<div class="grid">
+ <article>
+ <div id="layers" class="seg">
+  <button data-layer="dom">正射图</button><button data-layer="dsm">表面高程</button><button data-layer="dtm">地形</button><button data-layer="mesh">三维网格</button><button data-layer="cloud">点云</button><button data-layer="gauss">高斯泼溅</button><button data-layer="repair">补面核对</button>
+ </div>
+ <div class="productBar">
+ <div id="mapOpts"><label><input type="checkbox" id="isoline"> 等高线</label><select id="interval" aria-label="等高距"><option value=".5">0.5 m</option><option value="1" selected>1 m</option><option value="2">2 m</option><option value="5">5 m</option></select></div>
+ <div id="meshOpts" hidden><label>保留面数　<select id="percent"><option value="auto">自动切换</option><option>100%</option><option>75%</option><option>50%</option><option>25%</option><option>10%</option></select></label></div>
+ <div id="patchOpts" hidden><button data-patch="mask">推定范围</button><button data-patch="filled">补面后</button><button data-patch="raw">补面前</button><button id="focusGap">定位缺口</button></div>
+ <div class="sp"></div><button id="zo">−</button><button id="zi">＋</button><button id="centreView">复位</button>
+ </div>
+ <div id="productStage"><canvas id="mapCanvas"></canvas><div id="vol" hidden></div><span id="productTag"></span><div id="ramp" hidden></div></div>
+ <div class="productBar"><span id="cursor"></span><div class="sp"></div><a id="currentFile" download>下载当前成果 ↓</a></div>
+ </article>
+ <aside><article><div class="bar"><b id="productName">本次成果</b><div class="sp"></div><small class="warn">试建 · 待实测</small></div>
+ <div class="inner"><div id="stats"></div><p id="notice"></p></div></article>
+ <article><div class="bar"><b>阶段用时</b><div class="sp"></div><small id="sumTime"></small></div><div class="inner" id="bench"></div></article>
+ <article><div class="bar"><b>工程文件</b></div><div id="assets" class="inner"></div></article></aside>
+</div>
+</div>
+</section>
+<section id="review" hidden><div class="quick" id="quick"><a class="go" href="/environment">主楼与周边 · 0.7.3 ↗</a><a href="/compare">大疆对比 ↗</a><button id="rebuilt">61 张 · 屋面与立面</button><button id="fixed" hidden>0.7.1 试修</button><span class="quickSource">16 张试建</span><button data-open="line">空间量测</button><button data-open="profile">任意剖面</button><button data-open="sun">屋面阴影</button></div>
+<div class="grid"><article class="scene">
+<div class="bar"><div id="mode" class="seg"><button class="sel" data-m="photo">原片叠加</button><button data-m="three">三维屋面</button><button data-m="site">16 张试建</button></div><div class="sp"></div><button id="lines">隐藏标线</button><button id="reset" hidden>复位</button><button id="focusView" aria-pressed="false" title="隐藏页面导航，保留工具">专注</button><button id="panelToggle" aria-controls="reviewPanel" aria-expanded="true">收起面板</button></div>
+<div id="toolrow" hidden>
+ <div id="toolmode" class="seg"><button data-tool="orbit" class="sel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>浏览</button><button data-tool="line"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16 16 2l6 6L8 22zM6 12l3 3m1-7 2 2m2-6 3 3"/></svg>距离</button><button data-tool="area"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M5 7v10m14-10v10M7 19h10"/></svg>面积</button><button data-tool="profile"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M3 16l6-7 4 4 8-9M9 13v4m5-2v2m5-7v7"/></svg>剖面</button><button data-tool="sun"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>阴影分析</button></div>
+ <div class="sp"></div><button id="above">俯视</button><button id="rulerUndo" hidden>撤回</button><button id="rulerClear" hidden>清空</button>
+</div>
+<div id="stage"><div id="plate"><img id="source" alt="航片"><svg viewBox="0 0 660 495" id="ink"></svg></div><div id="canvas" hidden></div><div id="pins" aria-hidden="true"></div><div id="tag"></div>
+ <div id="facadePresets" aria-label="建筑视角" hidden><button data-angle="top">屋面</button><button data-angle="rear">后檐</button><button data-angle="front">沿街面</button><button data-angle="north">A 端</button><button data-angle="south">B 端</button></div>
+ <div id="compareFit" hidden>
+  <span>逐点交会</span><input id="splitFit" type="range" min="0" max="100" value="50" aria-label="左右比较屋面拟合轮廓"><span>坡面约束</span>
+ </div></div>
+<div class="legend"><span id="cue">●　拟合轮廓</span><span id="other">○　人工标注</span><div class="sp"></div><span id="pose">可切换角度</span></div>
+<div id="strip" aria-label="带标注的航片"></div><div id="draftStatus" role="status" hidden></div></article>
+<aside id="reviewPanel" aria-label="复核设置与结果">
+<div id="readout" hidden>
+ <div class="panelTitle"><b id="measureTitle">量测</b><button id="newMeasure">新建量测</button></div>
+ <div id="tips"></div><div id="numbers" role="status"></div>
+ <svg id="slice" viewBox="0 0 580 100" hidden></svg>
+ <div class="row" id="rulerActions"><button id="ridge">取屋脊两端</button><button id="finish">结束量测</button><button id="saveMeasure">导出测点</button></div>
+ <details id="coords"><summary>测点坐标 · 局部东 / 北 / 上（m）</summary><div id="pointRows"></div></details><small>Ctrl + Z 撤回 · Enter 结束 · Esc 浏览 · F 聚焦</small>
+</div>
+<div id="sunBox" hidden>
+ <div class="panelTitle"><b>屋面阴影 · 初筛</b><small>水平投影</small></div>
+ <div class="sunLine"><input aria-label="分析日期" type="date" id="sunDay" value="2026-12-22"><button id="june">夏至</button><button id="dec">冬至</button><span>北京时间</span></div>
+ <div class="sunLine"><button id="sunPlay" aria-pressed="false">播放</button><output id="sunClock"></output><input aria-label="时间" type="range" min="360" max="1140" step="5" value="540" id="sunTime"><button id="dayCsv">导出逐时表</button></div>
+ <p id="sunNumbers"></p><div id="sunLegend">橙色　遮挡　 ·　青色　日照　 ·　灰色　待核　 ·　下表为遮挡占比</div><svg id="dayCurve" viewBox="0 0 320 64" aria-label="9 至 15 时逐时遮挡比例"></svg><div id="daySeries"></div>
+ <p class="note">按当前实景网格和拟合屋面范围估算，面积为水平投影。灰色包含缺测和两版高差超过 1 m的样区，场外遮挡未知。未计入拟建光伏、天气和发电量。</p>
+</div>
+<article id="cuts" hidden><div class="bar"><b>横剖面</b><div class="sp"></div><div class="seg" id="cut"><button data-cut="0">¼</button><button data-cut="1" class="sel">½</button><button data-cut="2">¾</button></div></div><svg id="chart" viewBox="0 0 640 110"></svg><p id="diff"></p></article>
+<article id="archInfo" hidden><div class="bar"><b id="archTitle">本机回传模型</b><small id="archName"></small></div><div class="inner"><div id="remodel" hidden><a href="/environment">查看主楼与周边 ↗</a><p>建筑专项模型。檐线和坡面已约束，柱网、遮挡区和设备侧面含推定。窗户主要由航片贴图呈现。仅供复核。</p></div><p>当前量测和剖面来自所选模型。屋脊和阴影范围沿用 61 张拟合，按地理坐标叠加，请先核对标线与屋面是否对齐。</p><p><a href="/compare">与大疆对比及重建说明 ↗</a></p><div id="archGet"></div></div></article><article hidden id="siteInfo"><div class="bar"><b>多视角试建</b><div class="sp"></div><small class="warn">16 张</small></div><div class="inner"><p>计算用时 5 分 12 秒。注册 16 张，预览已压缩贴图。</p><p>绿色边界和橙色屋脊来自独立的 61 张解算，只叠加标线。切换剖面可检查两版高度差，实际标高待核。</p><div class="row"><a href="/textured_model.glb" download="示例项目-16张试建.glb">下载整栋 GLB</a></div></div></article><article id="quality" hidden><div class="bar"><b>屋面核对</b><div class="sp"></div><small id="faceCount"></small></div><div class="inner"><div id="roofDelta"></div><div id="roofHoles"></div><p>采用 0.4 m 网格，统计与 61 张拟合屋面的投影差异。高差也可能来自设备、标高偏移或拟合误差，需结合航片和实测判断。</p></div></article><article id="roofInfo"><div class="bar"><b>彩钢瓦双坡屋面</b><div class="sp"></div><small class="warn">待实测</small></div>
+<div class="inner"><p id="reviewGuide">对照原片检查屋脊和檐口。绿线是拟合边界，橙线是屋脊，圆点是人工标注。切到「三维屋面」可量测距离、面积和剖面。</p><div id="version" class="seg"><button data-v="0">逐点交会</button><button data-v="1" class="sel">坡面约束</button></div>
+<button id="compareToggle" aria-pressed="false">对比两版标线</button>
+<div class="metric"><div><small>角点误差中位数</small><strong id="med"></strong></div><div><small>角点误差 P95</small><strong id="p95"></strong></div></div>
+<p>9 张标注拟合，另 2 张核对 24 个角点。误差按 660 像素宽预览计算。照片均参与空三，未验证实际尺寸。</p>
+<div id="measure"></div><div class="row"><button id="solve">重新拟合</button><a id="get" download>下载 GLB</a></div>
+<p id="recap"></p></div></article>
+<article><div class="bar"><b>空三核心耗时</b><div class="sp"></div><small>61 张</small></div><div class="inner"><div id="perf"></div><p>对比特征、匹配、轨迹和相机解算。并发及负载不同，未计稠密建模与贴图。</p></div></article></aside></div>
+</section>
+<section id="jobs" hidden>
+<article class="worknode">
+ <div class="inner">
+  <div class="deviceBar"><b>计算设备</b><div class="seg" id="destination"><button id="toNas" aria-pressed="true" class="sel">NAS 服务器</button><button id="toWin" aria-pressed="false">这台 Windows 电脑</button></div><small id="hwBadge">Windows · 检查中</small></div>
+  <section id="surveySetup" aria-labelledby="surveyHeading">
+   <div class="surveyTitle"><b id="surveyHeading">照片来源</b><small id="surveyBadge">检查计算服务…</small></div>
+   <div id="surveyLevels" role="group" aria-label="选择建模精度"></div>
+   <p id="surveySpec" aria-live="polite"></p>
+   <div class="surveyActions"><button class="go" id="surveyStart" disabled>开始建模</button><span></span><a href="/environment">查看现有场景 ↗</a></div>
+   <p id="surveyMessage" role="status">选档不会启动建模。新成果单独保存。</p>
+   <div id="surveyHistory"></div>
+  </section>
+  <div id="winSetup" hidden>
+   <details id="browserDetails"><summary>浏览器信息 · 仅供显示性能参考</summary><div id="browserHw"></div></details>
+   <div id="winMemory" aria-label="Windows 内存"><span>Windows 总内存<strong>等待连接</strong></span><span>可用内存<strong>等待连接</strong></span><span>显存<strong>等待连接</strong></span></div>
+   <div class="row"><a id="localPicker" class="go" href="http://127.0.0.1:18489/" target="_blank" rel="noopener noreferrer">选择本机文件夹或平台航次 ↗</a>
+   <a href="/device/win" download="PhotoModel-Worker.exe">下载计算端</a></div>
+   <p>下载并运行计算端，输入配对码后打开选图页。勾选照片后由本机计算，模型、点云和报告保存在电脑上。</p>
+   <p>使用本机选图入口选择照片。</p>
+   <div id="intro">
+   <h3>连接当前电脑</h3>
+   <p>Windows x64 原生计算端 0.7.3，无需 Docker、WSL 或单独安装 Python。首次任务下载基础库约 138 MiB，符合条件的 NVIDIA 电脑另取约 396 MiB CUDA 包。请预留至少 8 GiB，保持显卡驱动更新。</p>
+   <div class="row"><a class="go" href="/device/win" download="PhotoModel-Worker.exe">下载 Windows 计算端</a><button id="pair">获取配对码</button></div>
+   <div id="pairBox" hidden><strong id="pairCode"></strong><span id="expires"></span></div>
+   <p>首次运行输入配对码，按 Y 可选择登录 Windows 时自动启动。以后用同一浏览器和私网打开平台即可，计算端需保持运行。换浏览器可先退出程序，用 PhotoModel-Worker.exe --pair 重新绑定。请核对计算端来源。</p>
+   <details><summary>文件校验值 · SHA-256</summary><code id="exeHash"></code></details></div>
+   <div id="trusted" hidden><div class="row"><b>已记住这台电脑</b><button id="forget">忘记这台电脑</button></div></div>
+   <details id="nodeInfo" hidden><summary>计算端硬件与运行环境</summary><div id="facts"></div><p id="advice"></p></details>
+   <div id="strategy" class="seg"><button data-plan="fast">快速预览</button><button class="sel" data-plan="auto">智能匹配</button><button data-plan="normal">标准</button><button data-plan="detail">高清</button><button data-plan="ultra">超精细</button></div><p id="proposal"></p><p id="hint">等待连接。未配对时不会提交到本机。</p>
+   <div id="pcJob" hidden></div>
+   <div id="pcSubmit" class="row"><button id="localTrial" disabled>示例项目试建 16 张</button><button id="localFull" class="go" disabled>示例项目建模 61 张</button></div>
+   <p>按配置尝试 NVIDIA CUDA 加速，CUDA 自检失败或显存不足时使用 CPU。本机可保留原片副本和成果，模型、点云和地图会自动回传到此项目。保持计算程序开启，断线不会自动切换至 NAS。</p>
+  </div>
+ </div>
+</article>
+<aside id="taskInfo">
+ <div id="taskProject"><img src="/photo/61" alt="示例项目航次 074" loading="lazy">
+ <h3>示例项目 · 074</h3><p>61 张照片</p><button id="taskReview">标注复核</button></div>
+ <div id="otherTask"><b id="taskSubject">选择计算对象</b><p id="taskSummary">选择已登记航次，或从 NAS 和本机选择照片。</p></div>
+</aside>
+<div id="localArchive" hidden></div>
+<article id="nasQueue"><div class="bar"><b>WebODM 建模队列</b><div class="sp"></div><button id="sync">刷新</button></div><div class="inner" id="queue"></div></article>
+<article id="nasSubmit"><div class="bar"><b>WebODM · 示例项目 074 · 原有中档流程</b></div><div class="inner"><p>从本机只读航片目录流式提交，使用原有中档质量，不使用上方 NAS 档位。相同清单和配置会关联已有任务。全量重建可能占用 NAS 数十分钟。</p>
+<div class="row"><button id="trial">16 张试建</button><button id="full" class="go">61 张全量建模</button></div><p id="state" role="status"></p></div></article></section>
+<section id="photos" hidden><article><div class="bar"><b>原始航次 · 074</b><button id="filterPhotos" aria-pressed="false">仅看标注片</button><div class="sp"></div><small>61 / 61 份文件已校验</small></div><div id="library"></div></article></section>
+<footer><span id="reviewNote">DEMO　 /　内部试建　 ·　屋面为多视拟合候选，未替换原设计或光伏方案。</span><a href="/three-LICENSE.txt">Three.js</a><a href="/draco-LICENSE.txt">Draco</a></footer>
+</main><script src="/view.bundle.js" defer></script><script src="/ui.js" defer></script><script src="/survey.js" defer></script></body></html>

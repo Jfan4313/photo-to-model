@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f2f5f3;color:#172a26;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#fff;padding:14px 4vw;border-bottom:1px solid #cfdbd5}
+header strong{font-size:19px}
+header span,p,#detail,#found{color:#526962}
+header a,#start,#search{margin-left:auto}
+main{max-width:1500px;width:94%;margin:20px auto}
+section{padding:22px 26px;background:white;border:1px solid #d4ded9;border-radius:9px}
+.row+.row{margin-top:16px}
+button,a,select,input{font:inherit;color:inherit;padding:8px 14px;background:white;border:1px solid #b7c9c1;border-radius:5px;text-decoration:none}
+button,a,label{cursor:pointer}
+button:hover,a:hover,button:focus-visible{background:#eaf5f0}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:#155948;border-color:#155948}
+.primary:hover{background:#21735e}
+input[type=checkbox]{accent-color:#17694e;width:17px;height:17px;vertical-align:middle}
+#project{flex:1}#album{max-width:45%}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(153px,1fr));gap:12px;overflow:auto;max-height:calc(100dvh - 393px);min-height:168px;margin:14px 0;padding:3px;align-content:start}
+#grid:empty{display:block}
+#grid label{position:relative;padding:5px;border:1px solid #c5d0ca;border-radius:6px;min-width:0}
+#grid label:has(:checked){border-color:#277860;background:#ebf7f2;box-shadow:0 0 0 1px #277860}
+#grid input{position:absolute;top:10px;left:10px}
+#grid span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+canvas{display:block;width:100%;aspect-ratio:1.6;background:#dce4e0;border-radius:4px}
+label:not(:has(:checked)) canvas{opacity:.5}
+#pages{justify-content:center}
+.bottom{border-top:1px solid #d4ded9;padding-top:14px}
+#note{color:#93401f;word-break:break-word}
+#downloads{margin-bottom:20px}
+
+#list{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}

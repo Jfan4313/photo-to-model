@@ -1,0 +1,7 @@
+[
+ {"name":"快速","feature":1280,"stereo":800,"voxel":0.39},
+ {"name":"轻量","feature":1760,"stereo":1056,"voxel":0.28},
+ {"name":"标准","feature":2200,"stereo":1320,"voxel":0.21},
+ {"name":"精细","feature":2720,"stereo":1584,"voxel":0.16},
+ {"name":"最高","feature":3400,"stereo":1980,"voxel":0.12}
+]
